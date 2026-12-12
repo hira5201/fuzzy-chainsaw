@@ -39,3 +39,6 @@ def test_publish_build(tmp_path: Path) -> None:
     result = build("publishconf.py", tmp_path)
     assert result.returncode == 0, result.stdout + result.stderr
     assert (tmp_path / "index.html").exists()
+    assert (tmp_path / "feeds" / "all.atom.xml").exists()
+    index = (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert "https://hira5201.github.io/fuzzy-chainsaw/" in index

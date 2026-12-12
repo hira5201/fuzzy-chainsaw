@@ -1,0 +1,58 @@
+# main ブランチにプッシュすると、チェック → ビルド → GitHub Pages への公開を自動で行う
+name: GitHub Pages に公開
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # Actions 画面から手動でも実行できるようにする
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 公開処理が重なったときは、実行中のものを止めずに順番待ちにする
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: 依存パッケージをインストール
+        run: pip install -r requirements.txt
+
+      - name: フォーマットと Lint のチェック
+        run: |
+          ruff format --check .
+          ruff check .
+
+      - name: テスト
+        run: pytest
+
+      - name: 公開用ビルド
+        run: pelican content -s publishconf.py
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: output
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

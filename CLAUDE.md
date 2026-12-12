@@ -6,7 +6,8 @@
 ## プロジェクト概要
 
 - **内容:** 個人ブログのソースコード
-- **リポジトリ:** `hira5201/fuzzy-chainsaw`（Private）
+- **リポジトリ:** `hira5201/fuzzy-chainsaw`（Public。GitHub Pages を無料で使うため公開にした）
+- **公開 URL:** https://hira5201.github.io/fuzzy-chainsaw/
 - **言語:** Python
 - **状態:** Pelican の初期設定済み。サンプル記事 1 件と About ページ 1 件がある。
 
@@ -15,7 +16,7 @@
 | 項目 | 決定内容 |
 | --- | --- |
 | 仕組み | 静的サイトジェネレーター **Pelican** を使う。記事は Markdown で書き、HTML を生成する |
-| 公開先 | **未定**。決まったらこの表を更新する（GitHub Pages を第一候補として、静的サイトとして公開できる構成を保つ） |
+| 公開先 | **GitHub Pages**（GitHub Actions で自動公開。独自ドメインは未使用） |
 | 言語 | Claude の返答・コードコメント・コミットメッセージはすべて **日本語** |
 | ユーザーの経験 | プログラミング経験は「少しある」程度。要点を押さえて説明し、専門用語には一言補足を付ける |
 
@@ -25,6 +26,8 @@
 
 ```
 fuzzy-chainsaw/
+├── .github/workflows/
+│   └── deploy.yml      # チェック → ビルド → GitHub Pages への公開
 ├── content/            # 記事（Markdown）
 │   ├── posts/          # ブログ記事
 │   ├── pages/          # 固定ページ（About など）
@@ -102,6 +105,18 @@ pytest
 - タイムゾーンは `Asia/Tokyo`、サイトの言語は `ja`
 - 画像は `content/images/` に置き、`{static}/images/ファイル名` で参照する
 
+## 公開（デプロイ）
+
+- `main` ブランチにプッシュすると、GitHub Actions（`.github/workflows/deploy.yml`）が自動で動く
+  1. `ruff format --check .` と `ruff check .`
+  2. `pytest`
+  3. `pelican content -s publishconf.py`
+  4. `output/` を GitHub Pages に公開
+- チェックやテストが 1 つでも失敗すると公開されない。プッシュ前に手元で同じチェックを通す
+- 実行結果はリポジトリの「Actions」タブで確認できる
+- 公開 URL を変える場合（独自ドメインなど）は `publishconf.py` の `SITEURL` と
+  `tests/test_build.py` の URL の確認を合わせて直す
+
 ## Git の運用
 
 - デフォルトブランチは `main`
@@ -113,5 +128,5 @@ pytest
 
 - ユーザーの記事の文章を勝手に書き換えない。誤字などの修正は提案にとどめ、了承を得てから直す
 - 個人ブログなので、メールアドレスなどの個人情報を設定ファイルや記事に勝手に書き込まない
-- 公開先が決まったら、`publishconf.py` の `SITEURL` を設定し、デプロイ手順をこのファイルに追記する
-  （`SITEURL` が空の間は、フィード（RSS/Atom）を生成しない設定にしてある）
+- リポジトリは Public なので、パスワード・API キー・未公開にしたい下書きなどをコミットしない
+  （下書きは記事のメタデータに `Status: draft` を付けると、公開されない）
