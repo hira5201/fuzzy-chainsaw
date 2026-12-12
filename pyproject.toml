@@ -1,0 +1,13 @@
+# ツールの設定のみを置く（パッケージとしては配布しない）
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+extend-exclude = ["output"]
+
+[tool.ruff.lint]
+# E/F: 基本チェック, I: import の並び順, UP: 新しい書き方, B: バグになりやすい書き方
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

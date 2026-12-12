@@ -8,7 +8,7 @@
 - **内容:** 個人ブログのソースコード
 - **リポジトリ:** `hira5201/fuzzy-chainsaw`（Private）
 - **言語:** Python
-- **状態:** 初期構築前（2026-12 時点で `.gitignore` のみ）。下記の構成で作り始める予定。
+- **状態:** Pelican の初期設定済み。サンプル記事 1 件と About ページ 1 件がある。
 
 ## 方針（決定済み）
 
@@ -21,7 +21,7 @@
 
 方針を変える提案は歓迎しますが、変える前に必ずユーザーに確認してください。
 
-## 予定しているディレクトリ構成
+## ディレクトリ構成
 
 ```
 fuzzy-chainsaw/
@@ -29,19 +29,20 @@ fuzzy-chainsaw/
 │   ├── posts/          # ブログ記事
 │   ├── pages/          # 固定ページ（About など）
 │   └── images/         # 記事で使う画像
-├── themes/             # 自作・カスタマイズしたテーマ（使う場合のみ）
-├── plugins/            # 自作プラグイン（使う場合のみ）
-├── tests/              # pytest のテスト
+├── themes/             # 自作テーマ（必要になったら作る。今は Pelican 標準テーマ）
+├── plugins/            # 自作プラグイン（必要になったら作る）
+├── tests/              # pytest のテスト（記事の規約チェック・ビルド確認）
 ├── output/             # 生成された HTML（.gitignore 対象・コミットしない）
 ├── pelicanconf.py      # 開発用設定
 ├── publishconf.py      # 公開用設定
-├── requirements.txt    # 依存パッケージ
+├── requirements.txt    # 依存パッケージ（バージョン固定）
+├── pyproject.toml      # ruff・pytest の設定
 └── CLAUDE.md
 ```
 
 ## セットアップ・ビルド・テストコマンド
 
-Python 3.12 以上を想定。仮想環境は `.venv/`（`.gitignore` 済み）。
+Python 3.12 以上（動作確認は 3.13）。仮想環境は `.venv/`（`.gitignore` 済み）。
 
 ```bash
 # 初回セットアップ
@@ -66,8 +67,12 @@ ruff check . --fix
 pytest
 ```
 
-`requirements.txt` には少なくとも `pelican[markdown]`、`ruff`、`pytest` を入れる。
+`requirements.txt` は `pelican[markdown]`・`ruff`・`pytest` をバージョン固定で記載している。
 パッケージを追加・更新したら `requirements.txt` にも反映する。
+
+テストの中身:
+- `tests/test_content.py`: 記事のファイル名・必須メタデータ・Slug の規約チェック
+- `tests/test_build.py`: 開発用・公開用の両設定で、警告なしでビルドできるか
 
 作業を終える前に `ruff format .`・`ruff check .`・`pytest`・`pelican content` がすべて通ることを確認する。
 
@@ -108,4 +113,5 @@ pytest
 
 - ユーザーの記事の文章を勝手に書き換えない。誤字などの修正は提案にとどめ、了承を得てから直す
 - 個人ブログなので、メールアドレスなどの個人情報を設定ファイルや記事に勝手に書き込まない
-- 公開先が決まったら、デプロイ手順をこのファイルに追記する
+- 公開先が決まったら、`publishconf.py` の `SITEURL` を設定し、デプロイ手順をこのファイルに追記する
+  （`SITEURL` が空の間は、フィード（RSS/Atom）を生成しない設定にしてある）
