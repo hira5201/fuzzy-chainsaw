@@ -33,7 +33,8 @@ fuzzy-chainsaw/
 │   ├── pages/          # 固定ページ（About など）
 │   └── images/         # 記事で使う画像
 ├── themes/             # 自作テーマ（必要になったら作る。今は Pelican 標準テーマ）
-├── plugins/            # 自作プラグイン（必要になったら作る）
+├── plugins/            # 自作プラグイン
+│   └── category_slugs.py  # カテゴリーの URL を英語にする
 ├── tests/              # pytest のテスト（記事の規約チェック・ビルド確認）
 ├── output/             # 生成された HTML（.gitignore 対象・コミットしない）
 ├── pelicanconf.py      # 開発用設定
@@ -74,7 +75,7 @@ pytest
 パッケージを追加・更新したら `requirements.txt` にも反映する。
 
 テストの中身:
-- `tests/test_content.py`: 記事のファイル名・必須メタデータ・Slug の規約チェック
+- `tests/test_content.py`: 記事のファイル名・必須メタデータ・Slug・カテゴリーの英語 URL の規約チェック
 - `tests/test_build.py`: 開発用・公開用の両設定で、警告なしでビルドできるか
 
 作業を終える前に `ruff format .`・`ruff check .`・`pytest`・`pelican content` がすべて通ることを確認する。
@@ -104,6 +105,8 @@ pytest
   ```
 - タイムゾーンは `Asia/Tokyo`、サイトの言語は `ja`
 - 画像は `content/images/` に置き、`{static}/images/ファイル名` で参照する
+- カテゴリー名は日本語でよい。ただし新しいカテゴリーを使うときは、`pelicanconf.py` の
+  `CATEGORY_SLUGS` に英語の URL（例: `"日記": "diary"`）を追加する（ないとテストが失敗する）
 
 ## 公開（デプロイ）
 

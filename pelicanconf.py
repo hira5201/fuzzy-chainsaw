@@ -24,6 +24,17 @@ PAGE_SAVE_AS = "{slug}/index.html"
 
 DEFAULT_PAGINATION = 10
 
+# カテゴリーの URL に使う英語の名前（plugins/category_slugs.py が使う）
+# 新しいカテゴリーを作ったら、ここにも追加する
+CATEGORY_SLUGS = {
+    "お知らせ": "news",
+}
+CATEGORY_URL = "category/{slug}/"
+CATEGORY_SAVE_AS = "category/{slug}/index.html"
+
+PLUGIN_PATHS = ["plugins"]
+PLUGINS = ["category_slugs"]
+
 # 開発中はフィードを作らない
 FEED_ALL_ATOM = None
 CATEGORY_FEED_ATOM = None

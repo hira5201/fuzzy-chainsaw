@@ -1,7 +1,11 @@
 """記事ファイルが CLAUDE.md の規約どおりに書かれているかを確認する。"""
 
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from pelicanconf import CATEGORY_SLUGS  # noqa: E402
 
 POSTS_DIR = Path(__file__).resolve().parent.parent / "content" / "posts"
 FILENAME_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
@@ -50,3 +54,12 @@ def test_slug_matches_filename() -> None:
 def test_slugs_are_unique() -> None:
     slugs = [read_metadata(path)["Slug"] for path in post_files()]
     assert len(slugs) == len(set(slugs)), "同じ Slug の記事があります"
+
+
+def test_categories_have_english_slug() -> None:
+    for path in post_files():
+        category = read_metadata(path)["Category"]
+        assert category in CATEGORY_SLUGS, (
+            f"{path.name}: カテゴリー「{category}」の英語の URL を "
+            "pelicanconf.py の CATEGORY_SLUGS に追加してください"
+        )
